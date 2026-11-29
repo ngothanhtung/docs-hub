@@ -1,8 +1,11 @@
 # Hạ tầng cho môi trường dev. Production dùng DigitalOcean managed PostgreSQL/Redis và AWS S3.
+# Cố định tên project để container/volume không phụ thuộc tên thư mục chứa repo.
+name: docs-hub
+
 services:
   postgres:
     # Từ Postgres 18, image lưu dữ liệu ở /var/lib/postgresql/<major>/docker nên mount cả /var/lib/postgresql.
-    image: postgres:19-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: docshub
       POSTGRES_PASSWORD: docshub
@@ -12,7 +15,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U docshub']
+      # Kiểm tra qua TCP: khi init lần đầu, server tạm chỉ nghe trên Unix socket nên check qua socket báo healthy quá sớm.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U docshub -d docshub']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -31,6 +35,11 @@ services:
       - '7700:7700'
     volumes:
       - meili-data:/meili_data
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:7700/health']
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   # S3 giả lập cho dev. MinIO đã ngừng phát hành image công khai nên dùng RustFS (tương thích S3, Apache-2.0).
   # Production dùng AWS S3. Giao diện quản trị: http://localhost:9001
@@ -45,6 +54,12 @@ services:
       - '9001:9001'
     volumes:
       - s3-data:/data
+    # Để `docker compose up --wait` chờ tới khi API có thể tạo bucket.
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:9000/health']
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
   postgres-data:

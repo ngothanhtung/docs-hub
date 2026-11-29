@@ -1,7 +1,8 @@
 # Hạ tầng cho môi trường dev. Production dùng DigitalOcean managed PostgreSQL/Redis và AWS S3.
 services:
   postgres:
-    image: postgres:16-alpine
+    # Từ Postgres 18, image lưu dữ liệu ở /var/lib/postgresql/<major>/docker nên mount cả /var/lib/postgresql.
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: docshub
       POSTGRES_PASSWORD: docshub
@@ -9,7 +10,7 @@ services:
     ports:
       - '5432:5432'
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U docshub']
       interval: 5s
@@ -17,12 +18,12 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:8.12-alpine
     ports:
       - '6379:6379'
 
   meilisearch:
-    image: getmeili/meilisearch:v1.15
+    image: getmeili/meilisearch:v1.58
     environment:
       MEILI_MASTER_KEY: docshub-dev-master-key
       MEILI_NO_ANALYTICS: 'true'
@@ -34,7 +35,7 @@ services:
   # S3 giả lập cho dev. MinIO đã ngừng phát hành image công khai nên dùng RustFS (tương thích S3, Apache-2.0).
   # Production dùng AWS S3. Giao diện quản trị: http://localhost:9001
   s3:
-    image: rustfs/rustfs:latest
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: docshub
       RUSTFS_SECRET_KEY: docshub-dev-secret

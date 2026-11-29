@@ -35,6 +35,7 @@ pnpm --filter @docshub/api seed:demo      # (tuỳ chọn) khoá học mẫu + h
 - Web: http://localhost:3999
 - API: http://localhost:4999/api/v1
 - Swagger: http://localhost:4999/api/docs (tắt khi `NODE_ENV=production`)
+- OpenAPI JSON: http://localhost:4999/api/docs-json
 - Health: http://localhost:4999/api/v1/health
 
 ## Kiểm tra
@@ -45,6 +46,25 @@ pnpm --filter @docshub/api test:e2e             # e2e trên database docshub_tes
 ```
 
 E2E chỉ chạy trên database tên `docshub_test` và tự dọn dữ liệu của lần chạy trước.
+
+## Tài liệu API (Swagger / OpenAPI)
+
+API tự sinh đặc tả OpenAPI 3.0 bằng `@nestjs/swagger`, chỉ bật khi `NODE_ENV` khác `production`.
+
+- Giao diện Swagger UI: http://localhost:4999/api/docs, gọi thử request ngay trên trình duyệt.
+- File đặc tả JSON: http://localhost:4999/api/docs-json, dùng để import vào Postman/Insomnia hoặc sinh client:
+
+  ```bash
+  curl -s http://localhost:4999/api/docs-json -o openapi.json
+  ```
+
+- Xác thực: đăng nhập qua `POST /api/v1/auth/login`, copy `accessToken` rồi bấm **Authorize** → **bearer**.
+  Refresh token nằm trong cookie `docshub_rt`.
+- Cấu hình nằm ở `setupSwagger()` trong [apps/api/src/setup-app.ts](apps/api/src/setup-app.ts).
+  Plugin `@nestjs/swagger` trong `apps/api/nest-cli.json` tự đọc schema request từ DTO (kể cả rule của
+  `class-validator`) và lấy comment JSDoc làm mô tả, nên không cần viết `@ApiProperty` cho từng field.
+- Thêm endpoint mới: gắn `@ApiTags(...)` ở controller, `@ApiBearerAuth()` nếu cần đăng nhập, và
+  `@ApiOkResponse({ type: XxxDto })` để Swagger hiện schema response. Hiện mới 17/83 operation có schema response.
 
 ## Thử API bằng Postman
 

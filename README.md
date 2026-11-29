@@ -1,7 +1,7 @@
 # DocsHub
 
 Nền tảng viết và đọc tài liệu khoá học bằng Markdown, tổ chức theo kiểu Docusaurus.
-Tài liệu sản phẩm: PRD DocsHub.
+Tài liệu sản phẩm: [PRD DocsHub](docs/prd.md).
 
 | Thư mục             | Nội dung                                                          |
 | ------------------- | ----------------------------------------------------------------- |
@@ -24,7 +24,7 @@ pnpm --filter @docshub/api db:seed        # tạo admin từ SEED_ADMIN_EMAIL / 
 pnpm --filter @docshub/api start:dev
 ```
 
-Chạy web (cửa sổ terminal khác):
+Chạy web (cửa sổ terminal khác; cần API đang chạy trước khi chạy `seed:demo`):
 
 ```bash
 cp apps/web/.env.example apps/web/.env.local
@@ -45,7 +45,7 @@ pnpm build && pnpm lint && pnpm test            # toàn monorepo
 pnpm --filter @docshub/api test:e2e             # e2e trên database docshub_test
 ```
 
-E2E chỉ chạy trên database tên `docshub_test` và tự dọn dữ liệu của lần chạy trước.
+E2E chạy trên database tên `docshub_test` (cần tạo sẵn database này lần đầu, ví dụ `docker compose exec postgres createdb -U docshub docshub_test`) và tự dọn dữ liệu của lần chạy trước. Chỉ mục tìm kiếm e2e dùng `MEILI_INDEX=docshub_test_docs` để không đụng dữ liệu dev.
 
 ## Tài liệu API (Swagger / OpenAPI)
 
@@ -188,8 +188,8 @@ API: `GET /admin/overview?days=`, `GET /admin/courses`, `PATCH /admin/courses/:i
 
 Trình duyệt chỉ nói chuyện với Next.js (backend-for-frontend). Next.js giữ access token và
 refresh token trong cookie httpOnly của chính nó (`docshub_at`, `docshub_rt`), gọi NestJS
-từ phía server, và `src/proxy.ts` tự refresh khi access token sắp hết hạn. Client Component
-cần gọi API thì đi qua `/api/v1/*` của web, route này gắn token rồi chuyển tiếp.
+từ phía server (qua `API_URL`), và `src/proxy.ts` tự refresh khi access token sắp hết hạn. Client Component
+cần gọi API thì đi qua `/api/v1/*` của web, route này gắn token rồi chuyển tiếp (chặn `/api/v1/auth/*`; đăng nhập/đăng ký/đăng xuất đi qua Server Action của web).
 
 ## Phân quyền
 
@@ -216,6 +216,7 @@ pnpm add @nestjs/core
 ::::
 
 ::youtube{id="dQw4w9WgXcQ"}
+::vimeo{id="123456789"}
 
 ```ts title="app.module.ts" {2,4-6} showLineNumbers
 const a = 1;
